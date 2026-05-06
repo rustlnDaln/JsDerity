@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>JSideWeb</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
+
+<style>
+body {
+    margin: 0;
+    background: #0f0f12;
+    color: #eaeaea;
+    font-family: monospace;
+}
+
+/* ===== START MENU ===== */
+.start {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.start h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 42px;
+    color: #7cf7ff;
+    text-shadow: 0 0 12px #2cf7ff;
+}
+
+.start button {
+    margin: 10px;
+    padding: 14px 26px;
+    font-size: 16px;
+    font-family: 'Orbitron', sans-serif;
+    background: #1b1b22;
+    border: 1px solid #333;
+    color: white;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.start button:hover {
+    background: #2a2a35;
+    transform: scale(1.05);
+}
+
+/* ===== HEADER ===== */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px;
+    border-bottom: 1px solid #222;
+}
+
+/* ===== LOGO R (FLIP FIXED) ===== */
+.logo {
+    font-size: 36px;
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 700;
+    color: #7cf7ff;
+
+    text-shadow:
+        0 0 6px #2cf7ff,
+        0 0 16px #2cf7ff,
+        0 0 32px rgba(44, 247, 255, 0.6);
+
+    display: inline-block;
+    transform-style: preserve-3d;
+    transform-origin: center;
+
+    animation: flip 1.8s linear infinite;
+}
+
+@keyframes flip {
+    0%   { transform: perspective(500px) rotateY(0deg); }
+    50%  { transform: perspective(500px) rotateY(180deg); }
+    100% { transform: perspective(500px) rotateY(360deg); }
+}
+
+/* ===== BUTTONS ===== */
+.controls button {
+    margin-left: 8px;
+    padding: 10px 16px;
+    font-size: 15px;
+    font-family: 'Orbitron', sans-serif;
+    background: #1b1b22;
+    border: 1px solid #333;
+    color: white;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.controls button:hover {
+    background: #2a2a35;
+    transform: scale(1.05);
+}
+
+/* ===== LAYOUT ===== */
+.container {
+    display: none;
+    height: calc(100vh - 70px);
+}
+
+textarea {
+    width: 50%;
+    background: #15151b;
+    color: #fff;
+    border: none;
+    padding: 15px;
+    font-size: 14px;
+    outline: none;
+    resize: none;
+}
+
+/* OUTPUT PANELS */
+.right {
+    width: 50%;
+    display: flex;
+    flex-direction: column;
+    border-left: 1px solid #222;
+}
+
+.box {
+    flex: 1;
+    padding: 10px;
+    overflow: auto;
+    border-bottom: 1px solid #222;
+    white-space: pre-wrap;
+}
+
+.title {
+    font-size: 12px;
+    opacity: 0.6;
+    margin-bottom: 5px;
+    font-family: 'Orbitron', sans-serif;
+}
+
+/* LOCKED GUI */
+.locked {
+    display: none;
+    height: 100vh;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+}
+
+.locked h2 {
+    font-family: 'Orbitron', sans-serif;
+    color: #ff3b3b;
+}
+
+.error { color: #ff3b3b; }
+.warn { color: #ffd166; }
+.ok { color: #6ef7a7; }
+</style>
+</head>
+
+<body>
+
+<!-- START -->
+<div class="start" id="start">
+    <h1>JSideWeb</h1>
+    <button onclick="enterConsole()">Console Mode</button>
+    <button onclick="enterGUI()">GUI Mode</button>
+</div>
+
+<!-- APP -->
+<div id="app">
+
+    <div class="header">
+        <div class="logo">R</div>
+
+        <div class="controls">
+            <button onclick="runCode()">Run</button>
+            <button onclick="saveFile()">Save</button>
+            <button onclick="backToMenu()">Menu</button>
+        </div>
+    </div>
+
+    <div class="container" id="consoleApp">
+
+        <textarea id="code">
+// JSideWeb
+function sum(a,b){
+    return a+b;
+}
+
+console.log(sum(7,3));
+        </textarea>
+
+        <div class="right">
+            <div class="box" id="out"><div class="title">OUTPUT</div></div>
+            <div class="box" id="err"><div class="title">ERRORS</div></div>
+            <div class="box" id="an"><div class="title">ANALYSIS</div></div>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- GUI LOCK -->
+<div class="locked" id="gui">
+    <h2>ACCESS DENIED</h2>
+    <p>GUI mode is locked</p>
+    <button onclick="backToMenu()">Back</button>
+</div>
+
+<script>
+
+/* ===== NAVIGATION ===== */
+function enterConsole() {
+    document.getElementById("start").style.display = "none";
+    document.getElementById("consoleApp").style.display = "flex";
+}
+
+function enterGUI() {
+    document.getElementById("start").style.display = "none";
+    document.getElementById("gui").style.display = "flex";
+}
+
+function backToMenu() {
+    document.getElementById("start").style.display = "flex";
+    document.getElementById("consoleApp").style.display = "none";
+    document.getElementById("gui").style.display = "none";
+}
+
+/* ===== RUN ENGINE ===== */
+function runCode() {
+    const code = document.getElementById("code").value;
+
+    const out = document.getElementById("out");
+    const err = document.getElementById("err");
+    const an = document.getElementById("an");
+
+    out.innerHTML = "<div class='title'>OUTPUT</div>";
+    err.innerHTML = "<div class='title'>ERRORS</div>";
+    an.innerHTML = "<div class='title'>ANALYSIS</div>";
+
+    let logs = [];
+
+    const fakeConsole = {
+        log: (...a) => logs.push(a.join(" "))
+    };
+
+    try {
+        const fn = new Function("console", code);
+        fn(fakeConsole);
+
+        out.innerHTML += "\n" + (logs.length ? logs.join("\n") : "No output");
+
+    } catch (e) {
+        err.innerHTML += "\n" + e.message;
+    }
+
+    let warnings = [];
+    if (!code.includes("console")) warnings.push("No console usage");
+    if (code.includes("var ")) warnings.push("Use let/const");
+
+    an.innerHTML += warnings.length ? warnings.join("\n") : "Clean code";
+}
+
+/* ===== SAVE FILE ===== */
+function saveFile() {
+    const code = document.getElementById("code").value;
+
+    const blob = new Blob([code], { type: "text/javascript" });
+    const a = document.createElement("a");
+
+    a.href = URL.createObjectURL(blob);
+    a.download = "jsideweb_script.js";
+    a.click();
+
+    URL.revokeObjectURL(a.href);
+}
+
+</script>
+
+</body>
+</html>
